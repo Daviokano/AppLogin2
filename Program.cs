@@ -1,0 +1,49 @@
+using AppLogin.Repository;
+using AppLogin.Repository.Contract;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddControllersWithViews();
+
+builder.Service.AddScoped<IClienteRepository, ClienteRepository>();
+builder.Service.AddScoped<IColaboradorRepository, ColaboradorRepository>();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+}
+app.UseRouting();
+
+app.UseAuthorization();
+
+app.MapStaticAssets();
+
+app.UseCookiesPolicy();
+
+app.UseSession();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+builder.Services.AddScoped<AppLogin.Libraries.Sessao.Sessao>();
+
+
+// Corrigir problema com TEMPDATA
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    // Definir um tempo para duração. 
+    options.IdleTimeout = TimeSpan.FromSeconds(900);
+    options.Cookie.HttpOnly = true;
+    // Mostrar para o navegador que o cookie e essencial   
+    options.Cookie.IsEssential = true;
+});
+builder.Services.AddMvc().AddSessionStateTempDataProvider();
+
+app.Run();
